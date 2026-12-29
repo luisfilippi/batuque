@@ -92,14 +92,6 @@ static HWND JanelaSpotify()
     return janelaSp;
 }
 
-static std::wstring Pasta(const wchar_t* nome)
-{
-    wchar_t c[MAX_PATH];
-    GetModuleFileNameW(nullptr, c, MAX_PATH);
-    std::wstring s = c;
-    return s.substr(0, s.find_last_of(L'\\') + 1) + nome;
-}
-
 // ---------- botao do Spotify na barra ----------
 
 static void DevolverBotao()
@@ -591,6 +583,25 @@ static void PedirListas()
 
 static bool InicioLigado() { return RegGetValueW(HKEY_CURRENT_USER, RUN, L"Batuque", RRF_RT_REG_SZ, nullptr, nullptr, nullptr) == ERROR_SUCCESS; }
 
+static void GravarInicio()
+{
+    wchar_t exe[MAX_PATH]; // o nome real do arquivo, que pode ser "Batuque (1).exe"
+    DWORD n = GetModuleFileNameW(nullptr, exe, MAX_PATH);
+    if (!n || n == MAX_PATH) return;
+    std::wstring c = L"\"" + std::wstring(exe) + L"\"";
+    RegSetKeyValueW(HKEY_CURRENT_USER, RUN, L"Batuque", REG_SZ, c.c_str(), (DWORD)(c.size() + 1) * 2);
+}
+
+// O arquivo mudou de lugar ou de nome? Aponta o inicio automatico para o que esta rodando agora.
+static void CorrigirInicio()
+{
+    wchar_t c[MAX_PATH + 3]; DWORD n = sizeof c;
+    if (RegGetValueW(HKEY_CURRENT_USER, RUN, L"Batuque", RRF_RT_REG_SZ, nullptr, c, &n) != ERROR_SUCCESS) return;
+    std::wstring s = c;
+    if (s.size() > 2 && s.front() == L'"' && s.back() == L'"') s = s.substr(1, s.size() - 2);
+    if (GetFileAttributesW(s.c_str()) == INVALID_FILE_ATTRIBUTES) GravarInicio();
+}
+
 static void Menu()
 {
     bool inicio = InicioLigado();
@@ -605,11 +616,7 @@ static void Menu()
     if (op == 1)
     {
         if (inicio) RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN, L"Batuque");
-        else
-        {
-            std::wstring c = L"\"" + Pasta(L"Batuque.exe") + L"\"";
-            RegSetKeyValueW(HKEY_CURRENT_USER, RUN, L"Batuque", REG_SZ, c.c_str(), (DWORD)(c.size() + 1) * 2);
-        }
+        else GravarInicio();
     }
     else if (op == 2)
     {
@@ -781,6 +788,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR, int)
         if (auto f = (void(WINAPI*)())GetProcAddress(ux, MAKEINTRESOURCEA(136))) f();
     }
 
+    CorrigirInicio();
     EscolherIdioma();
     artista = Tx(X_CLIQUE);
     sumir = Opcao(L"SumirAoMinimizar", 1); quererInteligente = Opcao(L"Inteligente", 1); quererMix = Opcao(L"Mix", 1); cobrirClima = Opcao(L"CobrirClima", 0);
