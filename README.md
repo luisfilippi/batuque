@@ -87,6 +87,12 @@ Issues and pull requests are welcome.
 
 ### Feito no Brasil
 
+**Sua música na barra de tarefas, leve e do seu jeito.**
+
+<img src="docs/taskbar.png" width="618" alt="Batuque na barra de tarefas do Windows 11">
+
+[⬇️ Baixar o Batuque](https://github.com/luisfilippi/batuque/releases/latest)
+
 </div>
 
 ## Português
@@ -104,6 +110,11 @@ O Batuque coloca capa, nome da música e controles bem ao lado do clima, na sua 
 - **Fica ao lado do clima ou em cima dele**, você escolhe
 - **Some sozinho** quando um jogo ou vídeo está em tela cheia
 - **Fala a sua língua**: português, inglês, espanhol, francês, alemão e italiano
+
+<div align="center">
+<img src="docs/hover.png" alt="Ao passar o mouse aparecem música, artista e álbum"><br><br>
+<img src="docs/playlists-pt.png" alt="Menu com as playlists recentes"> <img src="docs/menu-pt.png" alt="Menu de opções do botão direito">
+</div>
 
 ### Como instalar
 
