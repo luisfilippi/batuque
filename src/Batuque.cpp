@@ -199,11 +199,36 @@ static void CriarFontes()
     fIcone = nova(14, 400, L"Segoe Fluent Icons", ANTIALIASED_QUALITY);
 }
 
+// A barra passou para cima do widget? Sobe de novo na hora.
+static void SubirSeCoberto(HWND barra)
+{
+    if (menuAberto || !IsWindowVisible(eu)) return;
+    for (HWND w = GetWindow(eu, GW_HWNDPREV); w; w = GetWindow(w, GW_HWNDPREV))
+        if (w == barra) { SetWindowPos(eu, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE); return; }
+}
+
+static void CALLBACK AoReordenar(HWINEVENTHOOK, DWORD, HWND h, LONG, LONG, DWORD, DWORD)
+{
+    if (h == GetDesktopWindow()) SubirSeCoberto(FindWindowW(L"Shell_TrayWnd", nullptr));
+}
+
+// Clicar na barra a traz para cima das outras janelas. Escuta so a linha de execucao dela.
+static void VigiarBarra(HWND barra)
+{
+    static HWND atual; static HWINEVENTHOOK g;
+    if (barra == atual) return;
+    if (g) UnhookWinEvent(g);
+    DWORD pid = 0, linha = GetWindowThreadProcessId(barra, &pid);
+    g = SetWinEventHook(EVENT_OBJECT_REORDER, EVENT_OBJECT_REORDER, nullptr, AoReordenar, pid, linha, WINEVENT_OUTOFCONTEXT);
+    atual = barra;
+}
+
 static void Posicionar()
 {
     HWND barra = FindWindowW(L"Shell_TrayWnd", nullptr);
     RECT r;
     if (!barra || !GetWindowRect(barra, &r)) return;
+    VigiarBarra(barra);
     if (TelaCheia(barra)) { if (IsWindowVisible(eu)) ShowWindow(eu, SW_HIDE); return; }
 
     int d = GetDpiForWindow(barra);
